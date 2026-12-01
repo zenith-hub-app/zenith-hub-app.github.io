@@ -19,6 +19,7 @@
 [data-autor] { --b: #2f2f39; --n: #c8c8d2; --a: #3a3a46; }
 [data-autor="arc"], [data-autor="orquestrador"] { --b: #000000; --n: #f4f4f5; --a: #000000; }
 [data-autor="app"]        { --b: #0b1a3a; --n: #93b4ff; --a: #13285a; }
+[data-autor="ios"]        { --b: #121f4d; --n: #a5b4fc; --a: #1c2f70; }
 [data-autor="qa"]         { --b: #0d2b57; --n: #8cc0ff; --a: #16407e; }
 [data-autor="seguranca"]  { --b: #0d3e66; --n: #7fd0ff; --a: #155a92; }
 [data-autor="roteiro"]    { --b: #0c4f5e; --n: #6fe3f2; --a: #12707f; }

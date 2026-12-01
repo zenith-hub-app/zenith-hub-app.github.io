@@ -5,17 +5,17 @@
 
 "use strict";
 
-const VERSAO = "1.1.1";
+const VERSAO = "1.1.2";
 const API = "https://api.github.com";
 const NOME_MSG = /^(\d{4})-(\d{2})-(\d{2})T(\d{2})(\d{2})(\d{2})_([a-z0-9]+)(?:-(\d+))?\.md$/;
 const NOME_SEM_MD = /^\d{4}-\d{2}-\d{2}T\d{6}_[a-z0-9]+(?:-\d+)?$/;
 const TIPOS = { aviso: "aviso", pedido: "pedido", decisao: "decisão", relatorio: "relatório", resposta: "resposta" };
 const ORDEM_SALAS = ["geral", "app", "qa", "seguranca", "criativos", "marketing", "site", "apices", "biblioteca"];
 // ordem de importância (pedido do Rogério, 22/11): ARC no topo, no preto
-const ORDEM_AGENTES = ["arc", "app", "qa", "seguranca", "roteiro", "marketing", "site", "relatorios", "apices",
+const ORDEM_AGENTES = ["arc", "app", "ios", "qa", "seguranca", "roteiro", "marketing", "site", "relatorios", "apices",
   "biblioteca", "lab"];
 const PAPEIS = {
-  arc: "acompanha o time (antes: orquestrador)", app: "código do app", qa: "testes do app",
+  arc: "acompanha o time (antes: orquestrador)", app: "código do app", ios: "versão iOS (no Mac)", qa: "testes do app",
   seguranca: "segurança", roteiro: "roteiro dos criativos", marketing: "marketing", site: "site",
   relatorios: "relatórios das redes", apices: "Ápices", biblioteca: "biblioteca de avatares",
   lab: "Transition Lab", rogerio: "você",
