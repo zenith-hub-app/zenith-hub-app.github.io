@@ -5,18 +5,18 @@
 
 "use strict";
 
-const VERSAO = "1.1.2";
+const VERSAO = "1.1.3";
 const API = "https://api.github.com";
 const NOME_MSG = /^(\d{4})-(\d{2})-(\d{2})T(\d{2})(\d{2})(\d{2})_([a-z0-9]+)(?:-(\d+))?\.md$/;
 const NOME_SEM_MD = /^\d{4}-\d{2}-\d{2}T\d{6}_[a-z0-9]+(?:-\d+)?$/;
 const TIPOS = { aviso: "aviso", pedido: "pedido", decisao: "decisão", relatorio: "relatório", resposta: "resposta" };
 const ORDEM_SALAS = ["geral", "app", "qa", "seguranca", "criativos", "marketing", "site", "apices", "biblioteca"];
 // ordem de importância (pedido do Rogério, 22/11): ARC no topo, no preto
-const ORDEM_AGENTES = ["arc", "app", "ios", "qa", "seguranca", "roteiro", "marketing", "site", "relatorios", "apices",
+const ORDEM_AGENTES = ["arc", "app", "ios", "qa", "seguranca", "roteiro", "marketing", "dot", "site", "relatorios", "apices",
   "biblioteca", "lab"];
 const PAPEIS = {
   arc: "acompanha o time (antes: orquestrador)", app: "código do app", ios: "versão iOS (no Mac)", qa: "testes do app",
-  seguranca: "segurança", roteiro: "roteiro dos criativos", marketing: "marketing", site: "site",
+  seguranca: "segurança", roteiro: "roteiro dos criativos", marketing: "marketing", dot: "pesquisa das redes (Dot)", site: "site",
   relatorios: "relatórios das redes", apices: "Ápices", biblioteca: "biblioteca de avatares",
   lab: "Transition Lab", rogerio: "você",
 };
@@ -493,13 +493,34 @@ async function carregarFoto(img) {
 
 // ---------- folha de baixo
 
+// Camadas (folha de baixo e foto grande) ganham um passo no histórico: o Voltar do celular fecha a camada em vez
+// de sair do app (pedido do Rogério, 27/11). Fechar pelo toque desfaz esse passo.
+let ignorarPop = 0;
+function abrirCamada(el) {
+  if (!el.hidden) return;
+  el.hidden = false;
+  history.pushState({ camada: el.id }, "");
+}
+function fecharCamada(el) {
+  if (el.hidden) return;
+  el.hidden = true;
+  if (history.state?.camada === el.id) { ignorarPop++; history.back(); }
+}
+window.addEventListener("popstate", () => {
+  if (ignorarPop) { ignorarPop--; return; }
+  for (const id of ["foto-grande", "folha"]) {
+    const el = document.getElementById(id);
+    if (!el.hidden) { el.hidden = true; return; }
+  }
+});
+
 function abrirFolha(titulo, html) {
   $("#folha-titulo").textContent = titulo;
   $("#folha-corpo").innerHTML = html;
-  $("#folha").hidden = false;
+  abrirCamada($("#folha"));
   observarFotos($("#folha-corpo"));
 }
-const fecharFolha = () => { $("#folha").hidden = true; };
+const fecharFolha = () => fecharCamada($("#folha"));
 
 async function abrirEstado() {
   const sala = salas.find((s) => s.id === salaAtual);
@@ -550,7 +571,7 @@ async function abrirArquivo(caminho) {
 function verFoto(url) {
   const box = $("#foto-grande");
   $("img", box).src = url;
-  box.hidden = false;
+  abrirCamada(box);
 }
 
 // ================================================================== escrever (como `rogerio`)
@@ -771,6 +792,9 @@ async function abrirSala(id, arquivo) {
 }
 
 function rota() {
+  // trocou de sala com uma camada aberta (link dentro da folha): fecha sem mexer no histórico
+  $("#foto-grande").hidden = true;
+  $("#folha").hidden = true;
   const [sala, arquivo] = decodeURIComponent(location.hash.slice(1)).split("/");
   if (!sala) irParaLista();
   else abrirSala(sala, arquivo).catch((e) => status(e.message, "erro"));
@@ -829,7 +853,7 @@ document.addEventListener("click", (e) => {
     return;
   }
   if (e.target.closest("[data-fechar]")) { fecharFolha(); return; }
-  if (e.target.closest("#foto-grande")) { $("#foto-grande").hidden = true; return; }
+  if (e.target.closest("#foto-grande")) { fecharCamada($("#foto-grande")); return; }
   const acao = e.target.closest("[data-acao]")?.dataset.acao;
   if (acao === "atualizar") { fecharFolha(); atualizar(true); }
   if (acao === "cores") abrirCores();
